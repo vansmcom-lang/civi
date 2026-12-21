@@ -1,0 +1,31 @@
+name: Build C10 Camping APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'C10-Camping-Android/**'
+      - '.github/workflows/build-c10-apk.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: C10-Camping-Android
+        run: gradle assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: C10_Camping_V0.1
+          path: C10-Camping-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
